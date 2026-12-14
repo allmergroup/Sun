@@ -1,0 +1,7 @@
+.DS_Store
+.claude/
+
+# generated while building the widget
+widget/*
+!widget/widget.js
+!widget/widget.json

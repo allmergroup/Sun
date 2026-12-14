@@ -1,0 +1,21 @@
+{"skill": "933f79a6.6e34ff5b", "harness": "1.1", 
+  "name": "Sunset Today",
+  "prompt": "A sunset app as an iPhone widget: when sunset is today, and how much later or earlier and longer or shorter TODAY is compared to yesterday, a week ago and a month ago (the main point; later means sunset, total daylight includes sunrise too), and the acceleration toward the equinox.",
+  "look": {
+    "level": 3,
+    "style": "Gold day arc",
+    "idea": "When sunset is, and today against before",
+    "hero": "Today's sunset time in the sun's arc",
+    "archetype": "arc",
+    "palette": "black, gold for later, pale blue for earlier",
+    "type": "rounded"
+  },
+  "hosts": [],
+  "location": true,
+  "settings": [],
+  "connector": null,
+  "updates": [
+    {"kind": "clock", "origin": "inferred", "every": 180},
+    {"kind": "poll", "origin": "inferred", "minutes": 720}
+  ]
+}

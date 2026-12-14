@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun — Allmer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><path d='M22 66a28 28 0 0 1 56 0z' fill='%23D4AF37'/><rect x='10' y='70' width='80' height='4' fill='%23D4AF37'/></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;500;700&display=swap');
+
+:root{
+  --bg:#000; --panel:#0a0a0a; --line:#222; --line-mid:#333;
+  --gold:#D4AF37; --gold-dim:rgba(212,175,55,.35);
+  --cool:#8fa9c4; --text:#e9e9e9; --muted:#999;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; min-height:100vh;
+  background:radial-gradient(ellipse at 50% -10%, rgba(212,175,55,.10), transparent 55%), var(--bg);
+  color:var(--text); font-family:'Playfair Display', Georgia, serif;
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:760px;margin:0 auto;padding:34px 20px 60px;}
+h1,h2,.caps{font-family:'Cinzel', Georgia, serif;text-transform:uppercase;letter-spacing:.3em;}
+h1{font-size:14px;color:var(--gold);text-align:center;margin:0;}
+h2{font-size:13px;color:var(--gold);text-align:center;margin:44px 0 16px;font-weight:500;}
+.hero{text-align:center;padding:26px 0 0;}
+.hero .time{font-size:clamp(72px,20vw,128px);line-height:1;font-variant-numeric:lining-nums tabular-nums;}
+.hero .count{font-style:italic;color:var(--gold);font-size:19px;margin-top:10px;}
+.hero .meta{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.7;}
+
+.cards{display:grid;gap:12px;margin-top:30px;}
+.card{border:1px solid var(--line);background:var(--panel);padding:20px 16px;text-align:center;}
+.card p{margin:0;font-size:22px;line-height:1.45;font-variant-numeric:lining-nums tabular-nums;}
+.card p b{font-weight:400;white-space:nowrap;}
+.card p.sub{font-size:16px;color:var(--muted);margin-top:6px;}
+.card .then{font-size:12px;color:var(--muted);margin-top:12px;}
+.credit{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;}
+.credit a{color:inherit;}
+.up{color:var(--gold);} .down{color:var(--cool);}
+.panel{border:1px solid var(--line);background:var(--panel);padding:20px;}
+.lead{text-align:center;font-size:17px;line-height:1.6;margin:0 0 18px;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;}
+.stats b{display:block;font-weight:400;white-space:nowrap;font-size:clamp(16px,4.4vw,21px);font-variant-numeric:lining-nums tabular-nums;}
+.stats span{display:block;font-size:12px;color:var(--muted);font-style:italic;margin-top:4px;line-height:1.4;}
+.bar{height:3px;background:var(--line-mid);margin:22px 0 6px;}
+.bar i{display:block;height:100%;background:var(--gold);}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+.chart{position:relative;margin-top:24px;}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y;}
+.legend{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted);margin-bottom:8px;}
+.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px;}
+.readout{text-align:center;font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;}
+.note{font-size:12px;color:var(--muted);text-align:center;font-style:italic;line-height:1.6;margin-top:14px;}
+
+.place{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:40px;}
+select,input,button{
+  font-family:inherit;font-size:13px;color:var(--text);background:var(--panel);
+  border:1px solid var(--line-mid);padding:8px 10px;border-radius:0;
+}
+button{cursor:pointer;} button:hover{border-color:var(--gold);color:var(--gold);}
+input{width:104px;}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+  <h1>Sunset</h1>
+
+  <section class="hero">
+    <div class="time" id="time">–:–</div>
+    <div class="count" id="count"></div>
+    <div class="meta" id="meta"></div>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Today compared with earlier days"></section>
+
+  <div class="credit">Temperatures are the whole day's average, today's partly forecast.
+    Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>
+
+  <h2>Toward the Equinox</h2>
+  <section class="panel">
+    <p class="lead" id="lead"></p>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="ends"><span id="from"></span><span id="to"></span></div>
+    <div class="chart">
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>Sunset shift per day</span>
+        <span><i style="background:var(--cool)"></i>Daylight change per day</span>
+      </div>
+      <div id="plot"></div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="note">The days change fastest at an equinox and stand almost still at a solstice.
+      That speed itself builds up most quickly around the solstice.</div>
+  </section>
+
+  <div class="place">
+    <select id="city" aria-label="Location"></select>
+    <button id="locate">Use my location</button>
+    <span id="custom" hidden>
+      <input id="lat" type="number" step="0.01" min="-90" max="90" placeholder="Latitude">
+      <input id="lon" type="number" step="0.01" min="-180" max="180" placeholder="Longitude">
+      <button id="apply">Set</button>
+    </span>
+  </div>
+  <div class="note" id="status"></div>
+</main>
+
+<script id="sun-math">
+/* ---------- Solar position (NOAA solar calculator formulas) ---------- */
+const RAD = Math.PI / 180, DAY = 86400000;
+
+function solar(ms){
+  const T = (ms / DAY + 2440587.5 - 2451545) / 36525;
+  const L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+  const M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * RAD;
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const C = Math.sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T))
+          + Math.sin(2 * M) * (0.019993 - 0.000101 * T) + Math.sin(3 * M) * 0.000289;
+  const omega = (125.04 - 1934.136 * T) * RAD;
+  const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
+  const eps = (23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60
+              + 0.00256 * Math.cos(omega)) * RAD;
+  const decl = Math.asin(Math.sin(eps) * Math.sin(lambda * RAD));
+  const y = Math.tan(eps / 2) ** 2, l = L0 * RAD;
+  const eqTime = 4 / RAD * (y * Math.sin(2 * l) - 2 * e * Math.sin(M)
+    + 4 * e * y * Math.sin(M) * Math.cos(2 * l)
+    - 0.5 * y * y * Math.sin(4 * l) - 1.25 * e * e * Math.sin(2 * M));
+  return { decl, eqTime, lambda: ((lambda % 360) + 360) % 360 };
+}
+
+/* dir: -1 sunrise, +1 sunset. Returns epoch ms, or null if the sun stays up or down. */
+function sunEvent(dayUTC, lat, lon, dir){
+  let t = dayUTC + (720 - 4 * lon) * 60000;
+  for (let i = 0; i < 4; i++){
+    const s = solar(t);
+    const cosH = Math.cos(90.833 * RAD) / (Math.cos(lat * RAD) * Math.cos(s.decl))
+               - Math.tan(lat * RAD) * Math.tan(s.decl);
+    if (cosH < -1 || cosH > 1) return null;
+    t = dayUTC + (720 - 4 * lon - s.eqTime + dir * 4 * Math.acos(cosH) / RAD) * 60000;
+  }
+  return t;
+}
+
+/* Moments of equinoxes (0°, 180°) and solstices (90°, 270°) between two times. */
+function seasons(start, end){
+  const out = [];
+  const quarter = ms => Math.floor(solar(ms).lambda / 90);
+  for (let a = start; a < end; a += 10 * DAY){
+    const q = quarter(a + 10 * DAY);
+    if (q === quarter(a)) continue;
+    let lo = a, hi = a + 10 * DAY;
+    while (hi - lo > 60000){
+      const mid = (lo + hi) / 2;
+      if (quarter(mid) === q) hi = mid; else lo = mid;
+    }
+    out.push({ at: hi, q });   // q: 0 March, 1 June, 2 September, 3 December
+  }
+  return out;
+}
+</script>
+
+<script>
+const CITIES = [
+  ['Vienna', 48.21, 16.37, 'Europe/Vienna'],
+  ['Berlin', 52.52, 13.41, 'Europe/Berlin'],
+  ['Zurich', 47.38, 8.54, 'Europe/Zurich'],
+  ['London', 51.51, -0.13, 'Europe/London'],
+  ['Paris', 48.86, 2.35, 'Europe/Paris'],
+  ['Madrid', 40.42, -3.70, 'Europe/Madrid'],
+  ['Rome', 41.90, 12.50, 'Europe/Rome'],
+  ['New York', 40.71, -74.01, 'America/New_York'],
+  ['Chicago', 41.88, -87.63, 'America/Chicago'],
+  ['Los Angeles', 34.05, -118.24, 'America/Los_Angeles'],
+  ['Dubai', 25.20, 55.27, 'Asia/Dubai'],
+  ['Tokyo', 35.68, 139.69, 'Asia/Tokyo'],
+  ['Sydney', -33.87, 151.21, 'Australia/Sydney'],
+];
+const $ = id => document.getElementById(id);
+const HOME_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const KEY = 'allmer-sun-place';
+
+let place = load(), shownDay = null, fmtCache = {};
+
+function load(){
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY));
+    if (p && isFinite(p.lat) && isFinite(p.lon)) return p;
+  } catch (e) {}
+  const c = CITIES.find(c => c[3] === HOME_TZ) || CITIES[0];
+  return { name: c[0], lat: c[1], lon: c[2], tz: c[3] };
+}
+function save(p){
+  place = p;
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+  render();
+}
+
+/* ---------- Time zone helpers ---------- */
+function wall(ms){   // local clock time of the place, expressed as if it were UTC
+  const f = fmtCache[place.tz] ||= new Intl.DateTimeFormat('en-US', {
+    timeZone: place.tz, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const p = {};
+  for (const x of f.formatToParts(ms)) p[x.type] = +x.value;
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+const floorDay = ms => Math.floor(ms / DAY) * DAY;
+const today = () => floorDay(wall(Date.now()));
+const offset = ms => wall(ms) - Math.floor(ms / 1000) * 1000;
+
+function monthAgo(day){
+  const d = new Date(day), y = d.getUTCFullYear(), m = d.getUTCMonth();
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return Date.UTC(y, m - 1, Math.min(d.getUTCDate(), last));
+}
+
+/* Everything about one local calendar day. */
+function info(day){
+  let base = day;
+  const noon = base + (720 - 4 * place.lon) * 60000;
+  base += day - floorDay(wall(noon));       // places far from their zone's meridian
+  const rise = sunEvent(base, place.lat, place.lon, -1);
+  const set = sunEvent(base, place.lat, place.lon, 1);
+  let length;
+  if (rise !== null && set !== null) length = set - rise;
+  else length = place.lat * solar(noon).decl > 0 ? DAY : 0;
+  return {
+    day, rise, set, length,
+    clock: set === null ? null : wall(set) - day,     // sunset as read on a clock
+    utc:   set === null ? null : set - base,          // same, ignoring clock changes
+    off:   offset(noon),
+  };
+}
+
+/* ---------- Formatting ---------- */
+const hm = ms => ms === null ? '—' : new Date(Math.round(wall(ms) / 60000) * 60000).toISOString().slice(11, 16);
+const date = (day, o = { day: 'numeric', month: 'short' }) =>
+  new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(day);
+
+function dur(ms){
+  const s = Math.round(Math.abs(ms) / 1000), h = Math.floor(s / 3600),
+        m = Math.floor(s / 60) % 60, r = s % 60;
+  if (h) return `${h} h ${m} min`;
+  if (m) return r ? `${m} min ${r} s` : `${m} min`;
+  return `${r} s`;
+}
+const signed = ms => (Math.round(ms / 1000) > 0 ? '+' : Math.round(ms / 1000) < 0 ? '−' : '') + dur(ms);
+
+/* ---------- Comparisons: always TODAY measured against an earlier day ---------- */
+function sunsetLine(ms, label){
+  if (ms === null) return `No sunset to compare with ${label}`;
+  const v = Math.round(ms / 1000) * 1000;
+  if (!v) return `Today the sun sets at the same time as ${label}`;
+  return `Today the sun sets <b class="${v > 0 ? 'up' : 'down'}">${dur(v)} ${v > 0 ? 'later' : 'earlier'}</b> than ${label}`;
+}
+function daylightLine(ms, label){
+  const v = Math.round(ms / 1000) * 1000;
+  if (!v) return `Today has as much daylight as ${label}`;
+  return `Today has <b class="${v > 0 ? 'up' : 'down'}">${dur(v)} ${v > 0 ? 'more' : 'less'}</b> daylight than ${label}`;
+}
+
+/* ---------- Average temperature of the day (Open-Meteo, no key) ---------- */
+let weather = { key: null };
+
+const weatherKey = () => [place.lat.toFixed(2), place.lon.toFixed(2), place.tz, today()].join('|');
+
+async function loadWeather(){
+  const key = weatherKey();
+  const maxAge = weather.failed ? 5 * 60000 : 3 * 3600000;
+  if (weather.key === key && (weather.pending || Date.now() - weather.at < maxAge)) return;
+  const mine = weather = { key, pending: true, days: weather.key === key ? weather.days : null };
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+      latitude: place.lat.toFixed(2), longitude: place.lon.toFixed(2), timezone: place.tz,
+      daily: 'temperature_2m_mean', past_days: 35, forecast_days: 1 });
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const { daily } = await res.json();
+    mine.days = Object.fromEntries(daily.time.map((t, i) => [t, daily.temperature_2m_mean[i]]));
+    mine.failed = false;
+  } catch (e) {
+    mine.failed = true;
+  }
+  mine.pending = false;
+  mine.at = Date.now();
+  if (weather === mine && mine.key === weatherKey()) render();
+}
+
+/* Degrees Celsius to one decimal, or null while unknown. */
+function tempOf(day){
+  const v = weather.key === weatherKey() && weather.days ? weather.days[new Date(day).toISOString().slice(0, 10)] : null;
+  return typeof v === 'number' ? Math.round(v * 10) / 10 : null;
+}
+const deg = v => v === null ? '—' : `${v.toFixed(1).replace('-', '−')} °C`;
+
+function tempLine(now, then, label){
+  if (now === null || then === null)
+    return weather.pending ? 'Loading temperature…' : 'Temperature not available';
+  const v = Math.round((now - then) * 10) / 10;
+  if (!v) return `Today is as warm as ${label}`;
+  return `Today is <b class="${v > 0 ? 'up' : 'down'}">${Math.abs(v).toFixed(1)}° ${v > 0 ? 'warmer ↑' : 'colder ↓'}</b> than ${label}`;
+}
+
+/* ---------- Rendering ---------- */
+function render(){
+  loadWeather();   // returns at once if the figures are fresh
+  const day = shownDay = today();
+  const now = info(day);
+
+  $('time').textContent = hm(now.set);
+  tick();
+  $('meta').innerHTML =
+    `${place.name} · ${date(day, { weekday: 'long', day: 'numeric', month: 'long' })}<br>` +
+    `Sunrise ${hm(now.rise)} · Daylight ${dur(now.length)}<br>` +
+    `Average temperature ${tempOf(day) === null && weather.pending ? '…' : deg(tempOf(day))}`;
+
+  $('cards').innerHTML = [['yesterday', day - DAY], ['one week ago', day - 7 * DAY], ['one month ago', monthAgo(day)]]
+    .map(([label, d]) => {
+      const then = info(d);
+      const change = now.off - then.off;
+      return `<div class="card">
+        <p>${sunsetLine(now.clock === null || then.clock === null ? null : now.clock - then.clock, label)}</p>
+        <p class="sub">${daylightLine(now.length - then.length, label)}</p>
+        <p class="sub">${tempLine(tempOf(day), tempOf(d), label)}</p>
+        <div class="then">${date(d)}: ${hm(then.set)}, ${deg(tempOf(d))} &rarr; today: ${hm(now.set)}, ${deg(tempOf(day))}${change ? `<br>includes the ${dur(change)} clock change` : ''}</div>
+      </div>`;
+    }).join('');
+
+  renderEquinox(day, now);
+}
+
+function renderEquinox(day, now){
+  const list = seasons(day - 200 * DAY, day + 400 * DAY);
+  const dayOf = s => floorDay(wall(s.at));
+  const eq = list.find(s => s.q % 2 === 0 && dayOf(s) >= day);
+  const prevSol = [...list].reverse().find(s => s.q % 2 === 1 && s.at < eq.at);
+  const eqDay = dayOf(eq), left = Math.round((eqDay - day) / DAY);
+  const eqName = eq.q === 0 ? 'March' : 'September';
+
+  const speed = d => info(d).length - info(d - DAY).length;
+  const nowSpeed = speed(day), weekSpeed = speed(day - 7 * DAY), peak = speed(eqDay);
+  const verb = v => v >= 0 ? 'growing' : 'shrinking';
+
+  let lead;
+  const solDay = dayOf(prevSol);
+  const lastEq = [...list].reverse().find(s => s.q % 2 === 0 && s.at < eq.at);
+  if (left === 0) lead = `Today is the ${eqName} equinox: the days are ${verb(nowSpeed)} at their fastest.`;
+  else if (solDay === day) lead = `Today is the solstice: the days barely change. From here they pick up speed toward the equinox.`;
+  else if (solDay > day) {
+    const n = Math.round((solDay - day) / DAY);
+    lead = `The days are still ${verb(nowSpeed)}, ever more slowly, until the solstice in ${n} day${n > 1 ? 's' : ''}. Then they turn and ${verb(-nowSpeed).replace('growing', 'grow').replace('shrinking', 'shrink')} ever faster toward the equinox.`;
+  } else lead = `The days are ${verb(nowSpeed)} by <span class="up">${dur(nowSpeed)}</span> a day, and still gathering speed toward the equinox.`;
+  if (now.rise === null && !nowSpeed) lead = 'There is no sunrise or sunset here at the moment.';
+  $('lead').innerHTML = lead;
+
+  const acc = nowSpeed - weekSpeed;
+  $('stats').innerHTML = `
+    <div><b>${signed(nowSpeed)}</b><span>daylight per day, now</span></div>
+    <div><b>${signed(acc)}</b><span>change in that daily figure over the past week</span></div>
+    <div><b>${signed(peak)}</b><span>per day at the equinox</span></div>`;
+
+  const startDay = dayOf(lastEq);
+  const done = Math.max(0, Math.min(1, (day - startDay) / (eqDay - startDay)));
+  $('fill').style.width = (done * 100) + '%';
+  $('from').textContent = `Equinox ${date(startDay)}`;
+  $('to').textContent = left
+    ? `Equinox ${date(eqDay)} · in ${left} day${left > 1 ? 's' : ''}`
+    : `${eqName} equinox today`;
+
+  renderChart(day, list.map(s => ({ day: dayOf(s), q: s.q })));
+}
+
+function renderChart(day, list){
+  const from = day - 182 * DAY, N = 365, W = Math.max(280, $('plot').clientWidth), H = 230, pad = { l: 34, r: 8, t: 20, b: 22 };
+  const days = [];
+  let prev = info(from - DAY);
+  for (let i = 0; i < N; i++){
+    const cur = info(from + i * DAY);
+    days.push({
+      day: cur.day,
+      len: (cur.length - prev.length) / 60000,
+      set: cur.utc === null || prev.utc === null ? null : (cur.utc - prev.utc) / 60000,
+    });
+    prev = cur;
+  }
+  const max = Math.min(15, Math.max(1, Math.ceil(Math.max(...days.map(d => Math.max(Math.abs(d.len), Math.abs(d.set || 0)))))));
+  const x = i => pad.l + i / (N - 1) * (W - pad.l - pad.r);
+  const y = v => pad.t + (1 - (Math.max(-max, Math.min(max, v)) + max) / (2 * max)) * (H - pad.t - pad.b);
+  const path = k => days.map((d, i) => d[k] === null ? '' :
+    `${i && days[i - 1][k] !== null ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[k]).toFixed(1)}`).join('');
+
+  const marks = list.map(s => {
+    const i = Math.round((s.day - from) / DAY);
+    if (i < 0 || i >= N) return '';
+    const name = s.q % 2 ? 'solstice' : 'equinox';
+    return `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#333" stroke-dasharray="2 4"/>
+      <text x="${x(i)}" y="${H - 7}" text-anchor="middle">${date(s.day, { month: 'short' })} ${name}</text>`;
+  }).join('');
+  const grid = [max, 0, -max].map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#1c1c1c' : '#444'}"/>
+    <text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}m</text>`).join('');
+
+  $('plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily change of sunset time and daylight across the year">
+    <g font-size="11" fill="#999" font-family="inherit">${grid}${marks}
+    <text x="${x(182)}" y="12" text-anchor="middle" fill="#e9e9e9">today</text></g>
+    <line x1="${x(182)}" x2="${x(182)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#e9e9e9" stroke-opacity=".5"/>
+    <path d="${path('len')}" fill="none" stroke="#8fa9c4" stroke-width="2"/>
+    <path d="${path('set')}" fill="none" stroke="#D4AF37" stroke-width="2"/>
+    <line id="cursor" y1="${pad.t}" y2="${H - pad.b}" stroke="#D4AF37" stroke-opacity=".6" visibility="hidden"/>
+  </svg>`;
+
+  const svg = $('plot').firstElementChild, cursor = svg.querySelector('#cursor');
+  const show = i => {
+    const d = days[i];
+    $('readout').textContent = `${date(d.day, { day: 'numeric', month: 'short', year: 'numeric' })} · sunset ` +
+      `${d.set === null ? '—' : signed(d.set * 60000)} · daylight ${signed(d.len * 60000)}`;
+  };
+  svg.onpointermove = svg.onpointerdown = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(N - 1, Math.round((px - pad.l) / (W - pad.l - pad.r) * (N - 1))));
+    cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i));
+    cursor.setAttribute('visibility', 'visible');
+    show(i);
+  };
+  svg.onpointerleave = () => { cursor.setAttribute('visibility', 'hidden'); show(182); };
+  show(182);
+}
+
+function tick(){
+  if (today() !== shownDay) return render();
+  loadWeather();
+  const t = Date.now(), set = info(shownDay).set;
+  $('count').textContent = set === null
+    ? (info(shownDay).length ? 'The sun does not set today' : 'The sun does not rise today')
+    : set > t ? `in ${dur(Math.ceil((set - t) / 60000) * 60000).replace(/^0 s$/, '1 min')}`
+              : `the sun set ${dur(Math.floor((t - set) / 60000) * 60000).replace(/^0 s$/, 'moments')} ago`;
+}
+
+/* ---------- Location controls ---------- */
+function syncSelect(){
+  const i = CITIES.findIndex(c => c[0] === place.name);
+  $('city').innerHTML = CITIES.map((c, n) => `<option value="${n}">${c[0]}</option>`).join('')
+    + '<option value="custom">Other coordinates…</option>'
+    + (i < 0 ? '<option value="mine" hidden></option>' : '');
+  if (i < 0) { $('city').lastChild.textContent = place.name; $('city').value = 'mine'; }
+  else $('city').value = i;
+}
+function choose(p){ save(p); syncSelect(); $('custom').hidden = true; $('status').textContent = ''; }
+
+$('city').onchange = e => {
+  if (e.target.value === 'custom') { $('custom').hidden = false; return; }
+  const c = CITIES[e.target.value];
+  choose({ name: c[0], lat: c[1], lon: c[2], tz: c[3] });
+};
+$('apply').onclick = () => {
+  const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) {
+    $('status').textContent = 'Enter a latitude from −90 to 90 and a longitude from −180 to 180.';
+    return;
+  }
+  choose({ name: `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`, lat, lon, tz: HOME_TZ });
+  $('status').textContent = 'Times are shown in this device’s time zone.';
+};
+$('locate').onclick = () => {
+  if (!navigator.geolocation) { $('status').textContent = 'This browser cannot share a location. Pick a city instead.'; return; }
+  $('status').textContent = 'Locating…';
+  navigator.geolocation.getCurrentPosition(
+    p => choose({ name: 'My location', lat: p.coords.latitude, lon: p.coords.longitude, tz: HOME_TZ }),
+    () => { $('status').textContent = 'Location was not shared. Pick a city or enter coordinates.'; },
+    { timeout: 10000 });
+};
+
+syncSelect();
+render();
+setInterval(tick, 20000);
+let width = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; render(); } });
+document.addEventListener('visibilitychange', () => document.hidden || tick());
+</script>
+</body>
+</html>
