@@ -11,7 +11,7 @@
 :root{
   --bg:#000; --panel:#0a0a0a; --line:#222; --line-mid:#333;
   --gold:#D4AF37; --gold-dim:rgba(212,175,55,.35);
-  --cool:#8fa9c4; --text:#e9e9e9; --muted:#999;
+  --cool:#74a4ec; --civil:#6089d0; --nautical:#40599a; --astro:#283866; --night:#0e1220; --text:#e9e9e9; --muted:#999;
 }
 *{box-sizing:border-box;}
 body{
@@ -37,6 +37,60 @@ h2{font-size:13px;color:var(--gold);text-align:center;margin:44px 0 16px;font-we
 .card .then{font-size:12px;color:var(--muted);margin-top:12px;}
 .credit{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;}
 .credit a{color:inherit;}
+.more summary{list-style:none;cursor:pointer;margin-top:12px;padding:12px;text-align:center;font-size:14px;
+  border:1px solid var(--line-mid);color:var(--muted);}
+.more summary::-webkit-details-marker{display:none;}
+.more summary::after{content:' ▾';}
+.more[open] summary::after{content:' ▴';}
+.more summary:hover{border-color:var(--gold);color:var(--gold);}
+.more .cards{margin-top:12px;}
+.miles{padding:4px 18px;}
+.mile{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);}
+.mile:first-child{border-top:0;}
+.mile small{display:block;font-size:12px;color:var(--muted);margin-top:3px;}
+.mile .when{text-align:right;white-space:nowrap;}
+.mile.past{opacity:.5;}
+.mile.now{background:rgba(255,255,255,.06);margin:0 -18px;padding-left:18px;padding-right:18px;}
+
+.tabs{display:flex;justify-content:center;gap:10px;}
+.tabs a{font-family:'Cinzel', Georgia, serif;text-transform:uppercase;letter-spacing:.25em;font-size:12px;
+  color:var(--muted);text-decoration:none;border:1px solid var(--line-mid);padding:9px 14px 9px 17px;}
+.tabs a[aria-current]{color:var(--gold);border-color:var(--gold);}
+
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:26px;}
+.calhead h2{margin:0;flex:1;font-size:15px;}
+.calhead button{min-width:40px;}
+.calkey{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;font-size:12px;color:var(--muted);margin:16px 0 10px;}
+.row{display:grid;grid-template-columns:54px 1fr 44px 36px;gap:8px;align-items:center;width:100%;
+  border:0;border-top:1px solid var(--line);background:none;padding:6px 4px;text-align:left;
+  font-variant-numeric:lining-nums tabular-nums;}
+button.row:hover{color:var(--text);background:var(--panel);}
+.row.columns{border-top:0;font-size:11px;color:var(--muted);}
+.row.sel{background:var(--panel);}
+.row.today .d{color:var(--gold);font-weight:700;}
+.row .d{white-space:nowrap;}
+.row .n{text-align:right;}
+.row .tag{grid-column:2 / -1;font-size:11px;line-height:1.2;}
+.track{position:relative;height:14px;background:var(--night);overflow:hidden;}
+.track i{position:absolute;top:0;bottom:0;}
+.track .civil,.sw.civil{background:var(--civil);} .track .nautical,.sw.nautical{background:var(--nautical);}
+.track .astro,.sw.astro{background:var(--astro);} .track .dl,.sw.dl{background:var(--gold);}
+.sw.night{background:var(--night);border:1px solid var(--line-mid);}
+.sw{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;}
+.tw-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:lining-nums tabular-nums;line-height:1.35;}
+.tw-table th{font-weight:400;color:var(--muted);font-size:11px;padding:4px 3px;text-align:center;}
+.tw-table td{padding:8px 3px;border-top:1px solid var(--line);text-align:center;}
+.tw-table td:first-child,.tw-table th:first-child{text-align:left;}
+.tw-table small{display:block;color:var(--muted);font-size:11px;margin-left:19px;}
+.modes{display:flex;justify-content:center;margin-top:18px;}
+.modes button{min-width:92px;color:var(--muted);}
+.modes button[aria-pressed="true"]{color:var(--gold);border-color:var(--gold);}
+.row.month{grid-template-columns:36px 1fr 40px 52px;padding:7px 4px;row-gap:3px;}
+.row.month .tag{color:var(--muted);}
+.hours{display:flex;justify-content:space-between;}
+.detail{background:var(--panel);padding:4px 14px 16px;font-size:13px;line-height:1.9;text-align:center;
+  font-variant-numeric:lining-nums tabular-nums;}
+.detail span{color:var(--muted);}
 .up{color:var(--gold);} .down{color:var(--cool);}
 .panel{border:1px solid var(--line);background:var(--panel);padding:20px;}
 .lead{text-align:center;font-size:17px;line-height:1.6;margin:0 0 18px;}
@@ -65,7 +119,12 @@ input{width:104px;}
 </head>
 <body>
 <main>
-  <h1>Sunset</h1>
+  <nav class="tabs">
+    <a href="#today" id="tab-today">Today</a>
+    <a href="#calendar" id="tab-calendar">Calendar</a>
+  </nav>
+
+  <div id="view-today">
 
   <section class="hero">
     <div class="time" id="time">–:–</div>
@@ -74,9 +133,22 @@ input{width:104px;}
   </section>
 
   <section class="cards" id="cards" aria-label="Today compared with earlier days"></section>
+  <details class="more">
+    <summary>3 and 6 months ago</summary>
+    <div class="cards" id="more"></div>
+  </details>
 
-  <div class="credit">Temperatures are the whole day's average, today's partly forecast.
+  <div class="credit">Usual temperature: the average of every year from 1940 for that date and the 7 days on either side.
     Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>
+
+  <h2>Twilight and Sun Angle</h2>
+  <section class="panel">
+    <p class="lead" id="sunnow"></p>
+    <div id="twilight"></div>
+  </section>
+
+  <h2>Milestones</h2>
+  <section class="panel miles" id="miles"></section>
 
   <h2>Toward the Equinox</h2>
   <section class="panel">
@@ -95,6 +167,35 @@ input{width:104px;}
     <div class="note">The days change fastest at an equinox and stand almost still at a solstice.
       That speed itself builds up most quickly around the solstice.</div>
   </section>
+
+  </div>
+
+  <div id="view-calendar" hidden>
+    <div class="modes">
+      <button id="mode-days">Days</button>
+      <button id="mode-months">12 months</button>
+    </div>
+    <div class="calhead">
+      <button id="prev" aria-label="Previous">‹</button>
+      <h2 id="month"></h2>
+      <button id="next" aria-label="Next">›</button>
+    </div>
+    <div class="calkey">
+      <span><i class="sw dl"></i>Day</span>
+      <span><i class="sw civil"></i>Civil 0° to −6°</span>
+      <span><i class="sw nautical"></i>Nautical −6° to −12°</span>
+      <span><i class="sw astro"></i>Astronomical −12° to −18°</span>
+      <span><i class="sw night"></i>Night below −18°</span>
+    </div>
+    <div class="row columns" id="columns">
+      <span id="calplace"></span>
+      <span class="hours"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></span>
+      <span class="n" id="col1"></span><span class="n" id="col2"></span>
+    </div>
+    <div id="days"></div>
+    <div class="note" id="calnote"></div>
+    <div class="place"><button id="thismonth">Back to today</button></div>
+  </div>
 
   <div class="place">
     <select id="city" aria-label="Location"></select>
@@ -131,12 +232,12 @@ function solar(ms){
   return { decl, eqTime, lambda: ((lambda % 360) + 360) % 360 };
 }
 
-/* dir: -1 sunrise, +1 sunset. Returns epoch ms, or null if the sun stays up or down. */
-function sunEvent(dayUTC, lat, lon, dir){
+/* dir: -1 morning, +1 evening. zenith 90.833 is sunrise/sunset, 96 is civil dawn/dusk. Returns epoch ms, or null if the sun stays up or down. */
+function sunEvent(dayUTC, lat, lon, dir, zenith = 90.833){
   let t = dayUTC + (720 - 4 * lon) * 60000;
   for (let i = 0; i < 4; i++){
     const s = solar(t);
-    const cosH = Math.cos(90.833 * RAD) / (Math.cos(lat * RAD) * Math.cos(s.decl))
+    const cosH = Math.cos(zenith * RAD) / (Math.cos(lat * RAD) * Math.cos(s.decl))
                - Math.tan(lat * RAD) * Math.tan(s.decl);
     if (cosH < -1 || cosH > 1) return null;
     t = dayUTC + (720 - 4 * lon - s.eqTime + dir * 4 * Math.acos(cosH) / RAD) * 60000;
@@ -211,10 +312,11 @@ const floorDay = ms => Math.floor(ms / DAY) * DAY;
 const today = () => floorDay(wall(Date.now()));
 const offset = ms => wall(ms) - Math.floor(ms / 1000) * 1000;
 
-function monthAgo(day){
-  const d = new Date(day), y = d.getUTCFullYear(), m = d.getUTCMonth();
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return Date.UTC(y, m - 1, Math.min(d.getUTCDate(), last));
+/* The same day of the month n months earlier, or that month's last day. */
+function monthsAgo(day, n){
+  const d = new Date(day), y = d.getUTCFullYear(), m = d.getUTCMonth() - n;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return Date.UTC(y, m, Math.min(d.getUTCDate(), last));
 }
 
 /* Everything about one local calendar day. */
@@ -228,12 +330,49 @@ function info(day){
   if (rise !== null && set !== null) length = set - rise;
   else length = place.lat * solar(noon).decl > 0 ? DAY : 0;
   return {
-    day, rise, set, length,
+    day, base, rise, set, length,
     clock: set === null ? null : wall(set) - day,     // sunset as read on a clock
     utc:   set === null ? null : set - base,          // same, ignoring clock changes
+    utcRise: rise === null ? null : rise - base,
     off:   offset(noon),
   };
 }
+
+/* The three twilights, by how far the sun stands below the horizon. */
+const BANDS = [['civil', 'Civil', 6], ['nautical', 'Nautical', 12], ['astro', 'Astronomical', 18]];
+
+const solarNoon = base => {
+  const first = base + (720 - 4 * place.lon) * 60000;
+  return first - solar(first).eqTime * 60000;
+};
+
+/* For each depth: dawn, dusk and the time spent above it. */
+function twilights(d){
+  const noonDecl = solar(solarNoon(d.base)).decl / RAD;
+  let inner = d.length;
+  return BANDS.map(([key, name, depth]) => {
+    const dawn = sunEvent(d.base, place.lat, place.lon, -1, 90 + depth);
+    const dusk = sunEvent(d.base, place.lat, place.lon, 1, 90 + depth);
+    let span;
+    if (dawn !== null && dusk !== null) span = dusk - dawn;
+    else span = 90 - Math.abs(place.lat - noonDecl) > -depth ? DAY : 0;
+    span = Math.max(span, inner);
+    const band = { key, name, depth, dawn, dusk, span, time: span - inner };
+    inner = span;
+    return band;
+  });
+}
+
+/* Height of the sun above the horizon, in degrees. */
+function sunHeight(ms){
+  const { decl, eqTime } = solar(ms);
+  const minutes = (ms % DAY) / 60000;
+  const hour = ((minutes + eqTime + 4 * place.lon) / 4 - 180) * RAD;
+  return Math.asin(Math.sin(place.lat * RAD) * Math.sin(decl)
+    + Math.cos(place.lat * RAD) * Math.cos(decl) * Math.cos(hour)) / RAD;
+}
+const phase = h => h > -0.833 ? 'day' : h > -6 ? 'civil twilight' : h > -12 ? 'nautical twilight'
+  : h > -18 ? 'astronomical twilight' : 'night';
 
 /* ---------- Formatting ---------- */
 const hm = ms => ms === null ? '—' : new Date(Math.round(wall(ms) / 60000) * 60000).toISOString().slice(11, 16);
@@ -262,51 +401,280 @@ function daylightLine(ms, label){
   return `Today has <b class="${v > 0 ? 'up' : 'down'}">${dur(v)} ${v > 0 ? 'more' : 'less'}</b> daylight than ${label}`;
 }
 
-/* ---------- Average temperature of the day (Open-Meteo, no key) ---------- */
-let weather = { key: null };
+/* ---------- Usual temperature: every day since 1940 (Open-Meteo archive) ---------- */
+const CLIMATE_KEY = 'allmer-sun-climate';
+let climate = { key: null };
 
-const weatherKey = () => [place.lat.toFixed(2), place.lon.toFixed(2), place.tz, today()].join('|');
+const lastYear = () => new Date(today()).getUTCFullYear() - 1;
+const climateKey = () => [place.lat.toFixed(2), place.lon.toFixed(2), lastYear()].join('|');
+/* Position of a date in a leap year, 0…365 */
+const dateIndex = day => (Date.UTC(2000, new Date(day).getUTCMonth(), new Date(day).getUTCDate()) - Date.UTC(2000, 0, 1)) / DAY;
 
-async function loadWeather(){
-  const key = weatherKey();
-  const maxAge = weather.failed ? 5 * 60000 : 3 * 3600000;
-  if (weather.key === key && (weather.pending || Date.now() - weather.at < maxAge)) return;
-  const mine = weather = { key, pending: true, days: weather.key === key ? weather.days : null };
+/* Mean per calendar date over all years, together with the 7 days on either side. */
+function normalsFrom(daily){
+  const sum = Array(366).fill(0), n = Array(366).fill(0);
+  daily.time.forEach((t, i) => {
+    const v = daily.temperature_2m_mean[i];
+    if (typeof v !== 'number') return;
+    const d = dateIndex(Date.parse(t));
+    sum[d] += v; n[d]++;
+  });
+  return sum.map((_, d) => {
+    let total = 0, count = 0;
+    for (let k = -7; k <= 7; k++){ const j = (d + k + 366) % 366; total += sum[j]; count += n[j]; }
+    return Math.round(total / count * 100) / 100;
+  });
+}
+
+async function loadClimate(){
+  const key = climateKey();
+  if (climate.key === key && (climate.values || climate.pending || Date.now() - climate.at < 5 * 60000)) return;
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+    const saved = JSON.parse(localStorage.getItem(CLIMATE_KEY));
+    if (saved && saved.key === key) { climate = saved; return; }
+  } catch (e) {}
+  const mine = climate = { key, pending: true };
+  try {
+    const url = 'https://archive-api.open-meteo.com/v1/archive?' + new URLSearchParams({
       latitude: place.lat.toFixed(2), longitude: place.lon.toFixed(2), timezone: place.tz,
-      daily: 'temperature_2m_mean', past_days: 35, forecast_days: 1 });
+      daily: 'temperature_2m_mean', start_date: '1940-01-01', end_date: `${lastYear()}-12-31` });
     const res = await fetch(url);
     if (!res.ok) throw new Error(res.status);
-    const { daily } = await res.json();
-    mine.days = Object.fromEntries(daily.time.map((t, i) => [t, daily.temperature_2m_mean[i]]));
-    mine.failed = false;
+    mine.values = normalsFrom((await res.json()).daily);
+    try { localStorage.setItem(CLIMATE_KEY, JSON.stringify({ key, values: mine.values })); } catch (e) {}
   } catch (e) {
-    mine.failed = true;
+    mine.at = Date.now();
   }
   mine.pending = false;
-  mine.at = Date.now();
-  if (weather === mine && mine.key === weatherKey()) render();
+  if (climate === mine && mine.key === climateKey()) render();
 }
 
+const normals = () => climate.key === climateKey() ? climate.values : null;
 /* Degrees Celsius to one decimal, or null while unknown. */
-function tempOf(day){
-  const v = weather.key === weatherKey() && weather.days ? weather.days[new Date(day).toISOString().slice(0, 10)] : null;
-  return typeof v === 'number' ? Math.round(v * 10) / 10 : null;
-}
-const deg = v => v === null ? '—' : `${v.toFixed(1).replace('-', '−')} °C`;
+const usual = day => normals() ? Math.round(normals()[dateIndex(day)] * 10) / 10 : null;
+const deg = v => v === null ? (climate.pending ? '…' : '—') : `${v.toFixed(1).replace('-', '−')} °C`;
 
 function tempLine(now, then, label){
-  if (now === null || then === null)
-    return weather.pending ? 'Loading temperature…' : 'Temperature not available';
+  if (now === null) return climate.pending ? 'Loading the usual temperature…' : 'Usual temperature not available';
   const v = Math.round((now - then) * 10) / 10;
-  if (!v) return `Today is as warm as ${label}`;
-  return `Today is <b class="${v > 0 ? 'up' : 'down'}">${Math.abs(v).toFixed(1)}° ${v > 0 ? 'warmer ↑' : 'colder ↓'}</b> than ${label}`;
+  if (!v) return `On average, today is as warm as ${label}`;
+  return `On average, today is <b class="${v > 0 ? 'up' : 'down'}">${Math.abs(v).toFixed(1)}° ${v > 0 ? 'warmer ↑' : 'colder ↓'}</b> than ${label}`;
 }
+
+/* ---------- Milestones ---------- */
+let milesCache = {};
+
+function sunMilestones(start, end){
+  const key = [start, end, place.lat, place.lon, place.tz].join('|');
+  if (milesCache[key]) return milesCache[key];
+  const PAD = 150, days = [];
+  for (let d = start - PAD * DAY; d <= end + PAD * DAY; d += DAY) days.push(info(d));
+  const list = [];
+  const add = (d, name, detail, tone = '') => { if (d >= start && d <= end) list.push({ day: d, name, detail, tone }); };
+
+  /* earliest and latest sunset and sunrise, ignoring clock changes; blue = darker, gold = lighter */
+  [['utc', 'set', 'sunset', 'down', 'up'], ['utcRise', 'rise', 'sunrise', 'up', 'down']].forEach(([k, at, word, early, late]) => {
+    [['Earliest', 1, early], ['Latest', -1, late]].forEach(([name, sign, tone]) => {
+      for (let i = PAD; i < days.length - PAD; i++){
+        if (days[i][k] === null) continue;
+        const near = days.slice(i - PAD, i + PAD + 1);
+        if (near.every(o => o === days[i] || (o[k] !== null && sign * o[k] > sign * days[i][k])))
+          add(days[i].day, `${name} ${word}`, hm(days[i][at]), tone);
+      }
+    });
+  });
+
+  for (let i = PAD; i < days.length - PAD; i++){
+    const change = days[i].off - days[i - 1].off;
+    if (change) add(days[i].day, change > 0 ? 'Clocks go forward' : 'Clocks go back', `by ${dur(change)}`, change > 0 ? 'up' : 'down');
+  }
+
+  for (const s of seasons(start - 30 * DAY, end + 30 * DAY)){
+    const d = floorDay(wall(s.at)), length = dur(info(d).length);
+    if (s.q % 2) {
+      const longest = (s.q === 1) === (place.lat >= 0);
+      add(d, longest ? 'Longest day' : 'Shortest day', `${length} of daylight`, longest ? 'up' : 'down');
+    } else add(d, `${s.q === 0 ? 'March' : 'September'} equinox`, `${length} of daylight`);
+  }
+  return milesCache[key] = list;
+}
+
+function climateMilestones(start, end){
+  const values = normals(), list = [];
+  if (!values) return list;
+  [['Coldest day, on average', Math.min(...values), 'down'], ['Warmest day, on average', Math.max(...values), 'up']].forEach(([name, v, tone]) => {
+    for (let d = start; d <= end; d += DAY)
+      if (dateIndex(d) === values.indexOf(v)) list.push({ day: d, name, tone, detail: deg(Math.round(v * 10) / 10) });
+  });
+  return list;
+}
+
+const milestones = (start, end) => [...sunMilestones(start, end), ...climateMilestones(start, end)].sort((a, b) => a.day - b.day);
+
+function renderMilestones(day){
+  const list = milestones(day - 14 * DAY, day + 365 * DAY);
+  $('miles').innerHTML = list.map(m => {
+    const n = Math.round((m.day - day) / DAY);
+    const away = n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n > 0 ? `in ${n} days` : `${-n} days ago`;
+    return `<div class="mile ${n < 0 ? 'past' : n === 0 ? 'now' : ''}">
+      <div><span class="${m.tone}">${m.name}</span><small>${m.detail}</small></div>
+      <div class="when">${date(m.day, { day: 'numeric', month: 'short', year: 'numeric' })}<small>${away}</small></div>
+    </div>`;
+  }).join('');
+  return list.filter(m => m.day === day);
+}
+
+/* ---------- Calendar page ---------- */
+let month = null, selected = null;           // null: follow today
+
+const hmLength = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+const firstOfMonth = (day, shift = 0) => { const d = new Date(day); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + shift, 1); };
+
+/* A stretch of the 24-hour bar; anything past midnight wraps round. */
+function stretch(from, length, cls){
+  if (length >= DAY) return `<i class="${cls}" style="left:0;width:100%"></i>`;
+  return [-DAY, 0, DAY].map(shift => {
+    const a = Math.max(0, from + shift), b = Math.min(DAY, from + length + shift);
+    return b > a ? `<i class="${cls}" style="left:${(a / DAY * 100).toFixed(2)}%;width:${((b - a) / DAY * 100).toFixed(2)}%"></i>` : '';
+  }).join('');
+}
+
+function renderCalendar(){
+  $('calplace').textContent = place.name;
+  $('mode-days').setAttribute('aria-pressed', mode === 'days');
+  $('mode-months').setAttribute('aria-pressed', mode === 'months');
+  if (mode === 'months') return renderMonths();
+  $('col1').textContent = 'Sunset';
+  $('col2').textContent = 'Light';
+  $('calnote').textContent = '';
+  const now = today(), first = month ?? firstOfMonth(now), end = firstOfMonth(first, 1) - DAY;
+  const open = selected === null ? (first === firstOfMonth(now) ? now : null) : selected;
+  const marks = milestones(first, end);
+  $('month').textContent = date(first, { month: 'long', year: 'numeric' });
+
+  let html = '';
+  for (let day = first; day <= end; day += DAY){
+    const d = info(day), t = twilights(d), mine = marks.filter(m => m.day === day);
+    const bar = [...t].reverse().map(b => b.span ? stretch(b.dawn === null ? 0 : wall(b.dawn) - day, b.span, b.key) : '').join('')
+              + (d.length ? stretch(d.rise === null ? 0 : wall(d.rise) - day, d.length, 'dl') : '');
+    html += `<button class="row ${day === now ? 'today' : ''} ${day === open ? 'sel' : ''}" data-day="${day}" aria-expanded="${day === open}">
+      <span class="d">${date(day, { weekday: 'short' })} ${date(day, { day: 'numeric' })}</span>
+      <span class="track">${bar}</span>
+      <span class="n">${hm(d.set)}</span><span class="n">${hmLength(d.length)}</span>
+      ${mine.length ? `<span></span><span class="tag">${mine.map(m => `<span class="${m.tone}">${m.name}</span>`).join(' · ')}</span>` : ''}
+    </button>`;
+    if (day === open) html += `<div class="detail">
+      ${twilightTable(d)}
+      <span>Usual temperature</span> ${deg(usual(day))}
+    </div>`;
+  }
+  $('days').innerHTML = html;
+}
+
+function twilightTable(d){
+  const bands = twilights(d);
+  const day = { key: 'dl', name: 'Day', angle: 'above 0°', dawn: d.rise, dusk: d.set, span: d.length, time: d.length };
+  const night = { key: 'night', name: 'Night', angle: 'below −18°', dawn: null, dusk: null, span: DAY, time: DAY - bands[2].span };
+  const all = [day, ...bands.map(b => ({ ...b, angle: `${b.depth === 6 ? '0°' : `−${b.depth - 6}°`} to −${b.depth}°` })), night];
+
+  const rows = all.map((band, i) => {
+    const inner = i ? all[i - 1] : { span: 0, dawn: null, dusk: null };
+    let cells;
+    if (band.time < 60000) cells = '<td colspan="2">—</td>';
+    else if (inner.span === 0) cells = `<td colspan="2">${band.dawn === null ? 'all day' : `${hm(band.dawn)} – ${hm(band.dusk)}`}</td>`;
+    else if (inner.dawn === null) cells = '<td colspan="2">at times</td>';
+    else cells = `<td>${band.dawn === null ? 'until ' : hm(band.dawn) + '–'}${hm(inner.dawn)}</td>
+      <td>${band.dusk === null ? 'from ' : ''}${hm(inner.dusk)}${band.dusk === null ? '' : '–' + hm(band.dusk)}</td>`;
+    return `<tr><td><i class="sw ${band.key}"></i>${band.name}<small>${band.angle}</small></td>${cells}<td>${hmLength(band.time)}</td></tr>`;
+  }).join('');
+  return `<table class="tw-table"><tr><th>Sun at</th><th>Morning</th><th>Evening</th><th>Hours</th></tr>${rows}</table>`;
+}
+
+function renderSunNow(){
+  const h = sunHeight(Date.now());
+  $('sunnow').innerHTML = `Right now the sun stands <span class="${h > -0.833 ? 'up' : 'down'}">${Math.abs(h).toFixed(1)}° ${h >= 0 ? 'above' : 'below'}</span> the horizon: ${phase(h)}.`;
+}
+
+/* ---------- All twelve months ---------- */
+let mode = 'days', year = null, yearCache = {};
+
+const clockText = ms => ms === null ? '—' : new Date(Math.round(ms / 60000) * 60000).toISOString().slice(11, 16);
+const mean = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+
+function monthAverages(y){
+  const key = [y, place.lat, place.lon, place.tz].join('|');
+  if (yearCache[key]) return yearCache[key];
+  return yearCache[key] = Array.from({ length: 12 }, (_, m) => {
+    const days = [];
+    for (let day = Date.UTC(y, m, 1); day < Date.UTC(y, m + 1, 1); day += DAY){
+      const d = info(day), t = twilights(d);
+      days.push({ day, noon: wall(solarNoon(d.base)) - day, length: d.length, spans: t.map(b => b.span),
+        rise: d.rise === null ? null : wall(d.rise) - day, set: d.clock });
+    }
+    return {
+      first: Date.UTC(y, m, 1),
+      noon: mean(days.map(d => d.noon)),
+      length: mean(days.map(d => d.length)),
+      spans: [0, 1, 2].map(i => mean(days.map(d => d.spans[i]))),
+      rise: mean(days.filter(d => d.rise !== null).map(d => d.rise)),
+      set: mean(days.filter(d => d.set !== null).map(d => d.set)),
+      dates: days.map(d => d.day),
+    };
+  });
+}
+
+function renderMonths(){
+  const y = year ?? new Date(today()).getUTCFullYear(), current = firstOfMonth(today());
+  $('month').textContent = y;
+  $('col1').textContent = 'Light';
+  $('col2').textContent = '°C';
+  $('days').innerHTML = monthAverages(y).map(m => {
+    const around = span => span >= DAY ? 0 : m.noon - span / 2;
+    const bar = [2, 1, 0].map(i => m.spans[i] ? stretch(around(m.spans[i]), m.spans[i], BANDS[i][0]) : '').join('')
+      + (m.length ? stretch(around(m.length), m.length, 'dl') : '');
+    const temp = mean(m.dates.map(usual).filter(v => v !== null));
+    return `<button class="row month ${m.first === current ? 'today' : ''}" data-month="${m.first}">
+      <span class="d">${date(m.first, { month: 'short' })}</span>
+      <span class="track">${bar}</span>
+      <span class="n">${hmLength(m.length)}</span><span class="n">${temp === null ? (climate.pending ? '…' : '—') : temp.toFixed(1).replace('-', '−')}</span>
+      <span></span><span class="tag">Sunrise ${clockText(m.rise)} · Sunset ${clockText(m.set)}</span>
+    </button>`;
+  }).join('');
+  $('calnote').textContent = 'Averages over each month; °C is the usual temperature. Tap a month to see its days.';
+}
+
+function showView(){
+  const calendar = location.hash === '#calendar';
+  $('view-today').hidden = calendar;
+  $('view-calendar').hidden = !calendar;
+  $(calendar ? 'tab-calendar' : 'tab-today').setAttribute('aria-current', 'page');
+  $(calendar ? 'tab-today' : 'tab-calendar').removeAttribute('aria-current');
+  render();
+}
+
+$('days').onclick = e => {
+  const row = e.target.closest('button.row');
+  if (!row) return;
+  if (row.dataset.month){ mode = 'days'; month = +row.dataset.month; selected = null; renderCalendar(); return; }
+  const day = +row.dataset.day;
+  selected = row.getAttribute('aria-expanded') === 'true' ? 0 : day;   // 0: all closed
+  renderCalendar();
+};
+const turn = by => {
+  if (mode === 'months') year = (year ?? new Date(today()).getUTCFullYear()) + by;
+  else { month = firstOfMonth(month ?? today(), by); selected = null; }
+  renderCalendar();
+};
+$('mode-days').onclick = () => { mode = 'days'; renderCalendar(); };
+$('mode-months').onclick = () => { mode = 'months'; year = new Date(month ?? today()).getUTCFullYear(); renderCalendar(); };
+$('prev').onclick = () => turn(-1);
+$('next').onclick = () => turn(1);
+$('thismonth').onclick = () => { month = selected = year = null; renderCalendar(); };
+addEventListener('hashchange', () => { showView(); scrollTo(0, 0); });
 
 /* ---------- Rendering ---------- */
 function render(){
-  loadWeather();   // returns at once if the figures are fresh
+  loadClimate();   // returns at once if already loaded
   const day = shownDay = today();
   const now = info(day);
 
@@ -315,21 +683,33 @@ function render(){
   $('meta').innerHTML =
     `${place.name} · ${date(day, { weekday: 'long', day: 'numeric', month: 'long' })}<br>` +
     `Sunrise ${hm(now.rise)} · Daylight ${dur(now.length)}<br>` +
-    `Average temperature ${tempOf(day) === null && weather.pending ? '…' : deg(tempOf(day))}`;
+    `Civil twilight: dawn ${hm(twilights(now)[0].dawn)} · dusk ${hm(twilights(now)[0].dusk)}<br>` +
+    `Usual temperature ${deg(usual(day))}`;
+  const marks = renderMilestones(day);
+  if (marks.length) $('meta').innerHTML += '<br>Today: ' + marks.map(m => `<span class="${m.tone}">${m.name}</span>`).join(' · ');
 
-  $('cards').innerHTML = [['yesterday', day - DAY], ['one week ago', day - 7 * DAY], ['one month ago', monthAgo(day)]]
-    .map(([label, d]) => {
-      const then = info(d);
-      const change = now.off - then.off;
-      return `<div class="card">
-        <p>${sunsetLine(now.clock === null || then.clock === null ? null : now.clock - then.clock, label)}</p>
-        <p class="sub">${daylightLine(now.length - then.length, label)}</p>
-        <p class="sub">${tempLine(tempOf(day), tempOf(d), label)}</p>
-        <div class="then">${date(d)}: ${hm(then.set)}, ${deg(tempOf(d))} &rarr; today: ${hm(now.set)}, ${deg(tempOf(day))}${change ? `<br>includes the ${dur(change)} clock change` : ''}</div>
-      </div>`;
-    }).join('');
+  const cards = list => list.map(([label, d]) => card(now, label, d)).join('');
+  $('cards').innerHTML = cards([['yesterday', day - DAY], ['one week ago', day - 7 * DAY], ['one month ago', monthsAgo(day, 1)]]);
+  $('more').innerHTML = cards([['three months ago', monthsAgo(day, 3)], ['six months ago', monthsAgo(day, 6)]]);
 
-  renderEquinox(day, now);
+  renderSunNow();
+  $('twilight').innerHTML = twilightTable(now);
+  if ($('view-calendar').hidden) renderEquinox(day, now);
+  else renderCalendar();
+}
+
+/* One comparison: today against the earlier day d. */
+function card(now, label, d){
+  const then = info(d), day = now.day;
+  const change = now.off - then.off;
+  const temps = label !== 'yesterday';   // one day says nothing about the season
+  const at = x => temps && usual(x) !== null ? `, ${deg(usual(x))}` : '';
+  return `<div class="card">
+    <p>${sunsetLine(now.clock === null || then.clock === null ? null : now.clock - then.clock, label)}</p>
+    <p class="sub">${daylightLine(now.length - then.length, label)}</p>
+    ${temps ? `<p class="sub">${tempLine(usual(day), usual(d), label)}</p>` : ''}
+    <div class="then">${date(d)}: ${hm(then.set)}${at(d)} &rarr; today: ${hm(now.set)}${at(day)}${change ? `<br>includes the ${dur(change)} clock change` : ''}</div>
+  </div>`;
 }
 
 function renderEquinox(day, now){
@@ -406,7 +786,7 @@ function renderChart(day, list){
     <g font-size="11" fill="#999" font-family="inherit">${grid}${marks}
     <text x="${x(182)}" y="12" text-anchor="middle" fill="#e9e9e9">today</text></g>
     <line x1="${x(182)}" x2="${x(182)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#e9e9e9" stroke-opacity=".5"/>
-    <path d="${path('len')}" fill="none" stroke="#8fa9c4" stroke-width="2"/>
+    <path d="${path('len')}" fill="none" stroke="#74a4ec" stroke-width="2"/>
     <path d="${path('set')}" fill="none" stroke="#D4AF37" stroke-width="2"/>
     <line id="cursor" y1="${pad.t}" y2="${H - pad.b}" stroke="#D4AF37" stroke-opacity=".6" visibility="hidden"/>
   </svg>`;
@@ -431,7 +811,8 @@ function renderChart(day, list){
 
 function tick(){
   if (today() !== shownDay) return render();
-  loadWeather();
+  loadClimate();
+  renderSunNow();
   const t = Date.now(), set = info(shownDay).set;
   $('count').textContent = set === null
     ? (info(shownDay).length ? 'The sun does not set today' : 'The sun does not rise today')
@@ -474,7 +855,7 @@ $('locate').onclick = () => {
 };
 
 syncSelect();
-render();
+showView();
 setInterval(tick, 20000);
 let width = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; render(); } });
